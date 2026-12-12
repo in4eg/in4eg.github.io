@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажер відступів</title>
+<meta name="claude:search" content="Interactive Python indentation trainer for kids in Ukrainian. Each level gives a short story and lines of Python code; the child moves lines left or right with arrow buttons to set the indentation, then checks the answer and gets hints. Looks like a friendly code editor in Python blue and yellow. A coding practice game, indentation drill, puzzle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f8fc,#0f1a26);--ink:light-dark(#14212e,#e8eef5);--blue:#3776ab;--deep:light-dark(#1f4f7a,#14324f);--yel:#ffd43b;--card:light-dark(#fff,#172636);--line:light-dark(#dde6ef,#26394d);--ok:#1f9d55;--bad:#e0453a;--mute:light-dark(#5a6b7c,#9fb0c2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+code,.code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--deep);color:#fff;padding:22px 16px 26px}
+header .in{max-width:760px;margin:auto}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0 0 10px;font-weight:900}
+.rule{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:16px}
+.rule b{background:var(--yel);color:#14212e;border-radius:8px;padding:2px 9px;font-family:"JetBrains Mono",monospace}
+</style>
+<header><div class="in">
+<h1>Тренажер відступів</h1>
+<div class="rule"><span>Головне правило:</span><span>рядок закінчується на <b>:</b> → наступний зсуваємо вправо</span></div>
+</div></header>
+
+<style>
+main{max-width:760px;margin:auto;padding:18px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:14px}
+.dots button.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.dots button.cur{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.task{background:var(--yel);color:#14212e;border-radius:14px;padding:14px 16px;font-weight:700;margin:0 0 14px}
+.task small{display:block;font-weight:600;opacity:.75;margin-bottom:2px}
+.ed{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px;overflow:hidden}
+.row{display:flex;align-items:center;gap:6px;padding:4px;border-radius:10px;transition:background .2s}
+.row.ok{background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.row.bad{background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.row .ar{flex:none;width:44px;height:44px;border-radius:10px;border:0;background:var(--blue);color:#fff;font-size:20px;font-weight:900}
+.row .ar:disabled{opacity:.3;cursor:default}
+.code{flex:1;display:flex;align-items:stretch;font-size:16px;min-height:44px;overflow-x:auto}
+.g{flex:none;width:28px;border-left:3px solid var(--yel);margin-left:4px;opacity:.9}
+.g:nth-child(2){border-color:#7bb4e3}.g:nth-child(3){border-color:#f29e4c}
+.t{align-self:center;white-space:pre;padding:0 6px}
+.t .k{color:#c2410c;font-weight:700}.t .s{color:var(--ok)}.t .c{color:var(--bad);font-weight:700}
+:root[data-theme=dark] .t .k{color:#ffb86b}
+.msg{min-height:56px;margin:14px 0;padding:12px 14px;border-radius:12px;font-weight:700}
+.msg.ok{background:var(--ok);color:#fff}.msg.bad{background:color-mix(in srgb,var(--bad) 15%,var(--card));border:2px solid var(--bad)}
+.msg:empty{background:none;border:0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btns button{min-height:48px;padding:0 20px;border-radius:12px;border:2px solid var(--blue);background:transparent;color:var(--ink);font-weight:800}
+.btns .main{background:var(--blue);color:#fff}
+.btns .go{background:var(--ok);border-color:var(--ok);color:#fff}
+.note{color:var(--mute);font-size:14px;margin-top:22px}
+</style>
+<main>
+<div class="top"><div class="dots" id="dots"></div></div>
+<p class="task"><small id="lvl"></small><span id="story"></span></p>
+<div class="ed" id="ed"></div>
+<div class="msg" id="msg"></div>
+<div class="btns">
+<button class="main" id="check">Перевірити</button>
+<button id="reset">Скинути</button>
+<button id="show">Показати відповідь</button>
+<button class="go" id="next" hidden>Далі →</button>
+</div>
+<p class="note">Натискай ◀ ▶, щоб зсувати рядок. Кожна кольорова смужка — це один крок відступу (4 пробіли).</p>
+</main>
+
+<script>
+{
+const L=[
+{s:"Якщо йде дощ — беремо парасольку. До школи йдемо завжди.",c:[["if raining:",0],['print("Беру парасольку")',1],['print("Йду до школи")',0]]},
+{s:"Стрибаємо 3 рази. Відпочиваємо один раз — у кінці.",c:[["for i in range(3):",0],['print("Стрибок!")',1],['print("Відпочинок")',0]]},
+{s:"Якщо холодно — вдягаємо і шапку, і шарф. З дому виходимо завжди.",c:[["if cold:",0],['print("Вдягаю шапку")',1],['print("Вдягаю шарф")',1],['print("Виходжу з дому")',0]]},
+{s:"Якщо голодний — їм бутерброд, інакше — граю. Спати йду в будь-якому разі.",c:[["if hungry:",0],['print("Їм бутерброд")',1],["else:",0],['print("Граю")',1],['print("Йду спати")',0]]},
+{s:"Функція привітання каже «Привіт!» і «Як справи?». Потім ми її викликаємо.",c:[["def say_hello():",0],['print("Привіт!")',1],['print("Як справи?")',1],["say_hello()",0]]},
+{s:"Робимо 3 кроки. На останньому кроці (i == 2) ще й махаємо рукою. «Прийшли!» — один раз.",c:[["for i in range(3):",0],['print("Крок")',1],["if i == 2:",1],['print("Махаю рукою")',2],['print("Прийшли!")',0]]},
+{s:"Поки є життя — граємо і втрачаємо одне життя. Коли життя скінчились — «Гру закінчено».",c:[["lives = 3",0],["while lives > 0:",0],['print("Граю")',1],["lives = lives - 1",1],['print("Гру закінчено")',0]]},
+{s:"Для кожного числа від 1 до 5: якщо парне — кажемо «парне», інакше — «непарне». «Готово» — один раз у кінці.",c:[["for n in range(1, 6):",0],["if n % 2 == 0:",1],['print(n, "парне")',2],["else:",1],['print(n, "непарне")',2],['print("Готово")',0]]}
+];
+const $=id=>document.getElementById(id);
+let cur=0,lv=[],done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem("indent-done")||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem("indent-done",JSON.stringify([...done]))}catch(e){}};
+const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const hl=t=>esc(t).replace(/(".*?")/g,'<span class="s">$1</span>').replace(/\b(if|else|for|in|while|def)\b/g,'<span class="k">$1</span>').replace(/:$/,'<span class="c">:</span>');
+function dots(){$("dots").innerHTML=L.map((_,i)=>`<button data-i="${i}" class="${done.has(i)?"done":""} ${i==cur?"cur":""}" aria-label="Рівень ${i+1}">${i+1}</button>`).join("")}
+function draw(marks){
+const c=L[cur].c;
+$("ed").innerHTML=c.map((r,i)=>`<div class="row ${marks?marks[i]:""}"><button class="ar" data-d="-1" data-r="${i}" ${lv[i]==0?"disabled":""} aria-label="Зсунути вліво">◀</button><button class="ar" data-d="1" data-r="${i}" ${lv[i]>=3?"disabled":""} aria-label="Зсунути вправо">▶</button><div class="code">${'<span class="g"></span>'.repeat(lv[i])}<span class="t">${hl(r[0])}</span></div></div>`).join("");
+}
+function load(i){cur=i;lv=L[i].c.map(()=>0);$("lvl").textContent=`Рівень ${i+1} з ${L.length}`;$("story").textContent=L[i].s;$("msg").textContent="";$("msg").className="msg";$("next").hidden=true;dots();draw()}
+function why(i){
+const c=L[cur].c,prevColon=i>0&&c[i-1][0].endsWith(":"),p=i>0?lv[i-1]:0;
+if(i==0&&lv[0]>0)return"Перший рядок завжди починається з лівого краю.";
+if(prevColon&&lv[i]!=p+1)return"Після рядка з двокрапкою наступний треба зсунути рівно на один крок вправо. Python сказав би: IndentationError.";
+if(!prevColon&&lv[i]>p)return"Зсунути вправо можна лише після рядка з двокрапкою. Python сказав би: IndentationError.";
+return"Цей рядок потрапив не в ту «коробку». Перечитай завдання: він має виконуватись завжди чи тільки іноді?";
+}
+function check(){
+const c=L[cur].c,m=c.map((r,i)=>lv[i]==r[1]?"ok":"bad");draw(m);
+const bad=m.indexOf("bad");
+if(bad<0){done.add(cur);save();dots();$("msg").className="msg ok";$("msg").textContent=cur<L.length-1?"Чудово! Усі відступи на місці.":"Ура! Ти пройшов усі рівні 🎉".replace(" 🎉","!");$("next").hidden=cur>=L.length-1}
+else{$("msg").className="msg bad";$("msg").textContent=`Рядок ${bad+1}: ${why(bad)}`}
+}
+$("ed").addEventListener("click",e=>{const b=e.target.closest(".ar");if(!b)return;const r=+b.dataset.r;lv[r]=Math.max(0,Math.min(3,lv[r]+ +b.dataset.d));$("msg").textContent="";$("msg").className="msg";draw()});
+$("dots").addEventListener("click",e=>{const b=e.target.closest("button");if(b)load(+b.dataset.i)});
+$("check").onclick=check;
+$("reset").onclick=()=>load(cur);
+$("show").onclick=()=>{lv=L[cur].c.map(r=>r[1]);draw(L[cur].c.map(()=>"ok"));$("msg").className="msg";$("msg").textContent="Ось так правильно. Подивись, після яких рядків з'являється відступ, і спробуй наступний рівень."};
+$("next").onclick=()=>load(cur+1);
+let first=0;while(done.has(first)&&first<L.length-1)first++;
+load(first);
+}
+</script>
+</body>
+</html>
